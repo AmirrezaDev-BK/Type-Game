@@ -6,14 +6,16 @@
 هیچ وابستگی به tkinter ندارد.
 
 نکته مهم درباره یکسان‌سازی حروف:
-    در فارسی، بعضی حروف دو شکل دارند (فارسی و عربی) که ظاهرشان
-    یکسان است ولی کد یونیکد متفاوتی دارند:
+    در فارسی، بعضی حروف دو شکل دارند (فارسی و عربی):
         ی (U+06CC)  vs  ي (U+064A)
         ک (U+06A9)  vs  ك (U+0643)
         ه (U+0647)  vs  ة (U+0629)
-    اگر کاربر «ی» تایپ کند و کلمه با «ي» نوشته شده باشد، مقایسه
-    ساده اشتباه می‌شود. برای همین در _normalize() همه را به شکل
-    فارسی یکسان می‌کنیم.
+    در _normalize() همه را به شکل فارسی یکسان می‌کنیم.
+
+نکته مهم درباره کلمه اشتباه:
+    در _handle_wrong، کلمه فعلی را قبل از next_word() ذخیره می‌کنیم
+    تا پیام «درست: ...» همان کلمه‌ای باشد که کاربر اشتباه تایپ کرد،
+    نه کلمه بعدی.
 """
 
 import time
@@ -191,7 +193,6 @@ class GameLogic:
             self.is_paused = False
             self.is_running = True
             self.word_start = time.time()
-            # جبران زمان pause
             self.start_time = time.time() - (self.game_duration - self.time_left)
 
         return self.is_paused
@@ -273,7 +274,7 @@ class GameLogic:
         return word.upper() if self.case_mode == "uppercase" else word.lower()
 
     # ========================================================
-    # ۶) نرمال‌سازی (اصلاح ی/ي، ک/ك، ة/ه + نیم‌فاصله)
+    # ۶) نرمال‌سازی
     # ========================================================
 
     def _normalize(self, text: str) -> str:
@@ -284,25 +285,15 @@ class GameLogic:
             ۱) حذف نیم‌فاصله
             ۲) یکسان‌سازی حروف عربی به فارسی
             ۳) lowercase برای انگلیسی
-
-        این کار باعث می‌شود:
-            - «ی» و «ي» یکسان در نظر گرفته شوند
-            - «ک» و «ك» یکسان در نظر گرفته شوند
-            - «ه» و «ة» یکسان در نظر گرفته شوند
-            - کاربر مجبور نباشد نیم‌فاصله تایپ کند
         """
         if not text:
             return ""
 
-        # حذف نیم‌فاصله و فاصله‌های اضافی
         text = text.replace("\u200c", "").strip()
+        text = text.replace("ي", "ی")
+        text = text.replace("ك", "ک")
+        text = text.replace("ة", "ه")
 
-        # یکسان‌سازی حروف عربی به فارسی
-        text = text.replace("ي", "ی")  # ي عربی → ی فارسی
-        text = text.replace("ك", "ک")  # ك عربی → ک فارسی
-        text = text.replace("ة", "ه")  # ة عربی → ه فارسی
-
-        # lowercase برای انگلیسی
         return text.lower()
 
     # ========================================================
@@ -333,6 +324,10 @@ class GameLogic:
 
     def _handle_correct(self, typed: str, time_taken: float) -> GameResult:
         """پردازش تایپ درست."""
+        # ---- ذخیره کلمه درست قبل از عوض شدن ----
+        correct_word = self.current_word
+        correct_word_display = self.convert_case(correct_word)
+
         self.correct += 1
         self.words_typed += 1
         self.streak += 1
@@ -343,7 +338,7 @@ class GameLogic:
         if self.combo > self.max_combo:
             self.max_combo = self.combo
 
-        word_bonus = len(self.current_word) * 2
+        word_bonus = len(correct_word) * 2
         speed_bonus = max(0, int((2 - time_taken) * 3))
         combo_bonus = self.combo
         points = word_bonus + speed_bonus + combo_bonus
@@ -366,18 +361,19 @@ class GameLogic:
 
         self.last_words.append(
             {
-                "word": self.convert_case(self.current_word),
+                "word": correct_word_display,
                 "level": self.current_word_level,
                 "correct": True,
                 "time": time_taken,
             }
         )
 
+        # ---- کلمه بعدی ----
         self.next_word()
 
         return GameResult(
             typed=typed,
-            expected=self.current_word,
+            expected=correct_word_display,
             correct=True,
             points=points,
             xp_gain=xp_gain,
@@ -391,6 +387,10 @@ class GameLogic:
 
     def _handle_wrong(self, typed: str, time_taken: float) -> GameResult:
         """پردازش تایپ غلط."""
+        # ---- ذخیره کلمه فعلی قبل از عوض شدن ----
+        wrong_word = self.current_word
+        wrong_word_display = self.convert_case(wrong_word)
+
         self.errors += 1
         self.combo = 0
         self.streak = 0
@@ -401,7 +401,7 @@ class GameLogic:
 
         self.last_words.append(
             {
-                "word": self.convert_case(self.current_word),
+                "word": wrong_word_display,
                 "level": self.current_word_level,
                 "correct": False,
                 "time": time_taken,
@@ -413,12 +413,13 @@ class GameLogic:
             if self.errors >= self.max_errors:
                 game_over = True
 
+        # ---- کلمه بعدی (اگر بازی تمام نشده) ----
         if not game_over:
             self.next_word()
 
         return GameResult(
             typed=typed,
-            expected=self.current_word,
+            expected=wrong_word_display,
             correct=False,
             points=0,
             xp_gain=0,
@@ -427,7 +428,7 @@ class GameLogic:
             game_over=game_over,
             time_taken=time_taken,
             message_key="wrong_answer",
-            message_args={"word": self.convert_case(self.current_word)},
+            message_args={"word": wrong_word_display},
         )
 
     # ========================================================
@@ -513,25 +514,25 @@ if __name__ == "__main__":
     wm = WordManager(language="persian")
     logic = GameLogic(wm, sound_enabled=False)
 
-    print("\n▶ تست نرمال‌سازی ی/ي:")
-    print(f"  normalize('ي') = {logic._normalize('ي')!r}")
-    print(f"  normalize('ی') = {logic._normalize('ی')!r}")
-    print(f"  برابر؟ {logic._normalize('ي') == logic._normalize('ی')}")
+    print("\n▶ تست نرمال‌سازی:")
+    print(f"  'ي' == 'ی' ؟ {logic._normalize('ي') == logic._normalize('ی')}")
+    print(f"  'ك' == 'ک' ؟ {logic._normalize('ك') == logic._normalize('ک')}")
 
-    print("\n▶ تست ک/ك:")
-    print(f"  normalize('ك') = {logic._normalize('ك')!r}")
-    print(f"  normalize('ک') = {logic._normalize('ک')!r}")
-    print(f"  برابر؟ {logic._normalize('ك') == logic._normalize('ک')}")
-
-    print("\n▶ تست نیم‌فاصله:")
-    print(f"  normalize('برنامه‌نویسی') = {logic._normalize('برنامه‌نویسی')!r}")
-    print(f"  normalize('برنامه نویسی') = {logic._normalize('برنامه نویسی')!r}")
-
-    print("\n▶ شروع بازی و تایپ درست:")
+    print("\n▶ تست تایپ غلط (مهم):")
     logic.start_game()
-    word = logic.current_word
-    print(f"  کلمه: {word}")
-    result = logic.check_word(word)
-    print(f"  correct={result.correct}, points={result.points}, combo={result.combo}")
+    current = logic.current_word
+    print(f"  کلمه فعلی: {current}")
+    result = logic.check_word("غلط")
+    print(f"  correct={result.correct}")
+    print(f"  expected (باید {current} باشد): {result.expected}")
+    print(f"  message word: {result.message_args.get('word')}")
+    print(f"  کلمه بعدی (باید متفاوت باشد): {logic.current_word}")
+
+    print("\n▶ تست تایپ درست:")
+    current = logic.current_word
+    print(f"  کلمه فعلی: {current}")
+    result = logic.check_word(current)
+    print(f"  correct={result.correct}")
+    print(f"  expected (باید {current} باشد): {result.expected}")
 
     print("\n✅ تست کامل شد.")
