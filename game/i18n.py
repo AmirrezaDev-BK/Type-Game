@@ -3,22 +3,19 @@
 🌐 i18n.py — سیستم بین‌المللی‌سازی (Internationalization)
 =========================================================
 این فایل تمام متن‌های قابل نمایش در رابط کاربری را در دو زبان
-فارسی و انگلیسی نگه می‌دارد. هر جای برنامه که متنی به کاربر
-نمایش داده می‌شود، باید از تابع t() استفاده کند تا با تغییر
-زبان UI، آن متن هم عوض شود.
+فارسی و انگلیسی نگه می‌دارد.
+
+شامل:
+    - متن‌های UI (دکمه‌ها، برچسب‌ها، پیام‌ها)
+    - محتوای آموزش بازی (۱۰ آیتم)
+    - محتوای آموزش تایپ (۱۰ آیتم)
 
 نحوه استفاده:
     from i18n import t
 
-    # فرض کن زبان فعلی "persian" است
-    label = t("new_game")        # → "بازی جدید"
-
-    # یا با زبان صریح
-    label = t("new_game", "english")  # → "New Game"
-
-نکته مهم:
-    این فایل به هیچ فایل دیگری وابسته نیست.
-    فقط از config برای زبان پیش‌فرض استفاده می‌کند (اختیاری).
+    label = t("new_game")              # → "بازی جدید"
+    label = t("new_game", "english")   # → "New Game"
+    title = t("game_tut_1_title")      # → "🎯 هدف بازی"
 """
 
 from config import DEFAULT_UI_LANGUAGE
@@ -26,11 +23,6 @@ from config import DEFAULT_UI_LANGUAGE
 # ============================================================
 # ۱) دیکشنری ترجمه‌ها
 # ============================================================
-# ساختار: { "persian": {کلید: متن}, "english": {کلید: متن} }
-#
-# هر کلید باید در هر دو زبان وجود داشته باشد.
-# اگر کلیدی در یک زبان نبود، تابع t() خود کلید را برمی‌گرداند
-# تا سریع متوجه کمبود ترجمه بشوی.
 
 TRANSLATIONS = {
     # --------------------------------------------------------
@@ -68,7 +60,7 @@ TRANSLATIONS = {
         "avg_wpm": "⚡ میانگین WPM",
         "recent_games": "📋  بازی‌های اخیر",
         "no_games_yet": "هنوز بازی‌ای نکرده‌اید!",
-        # --- تنظیمات سریع در صفحه بازی ---
+        # --- تنظیمات سریع ---
         "mode": "حالت",
         "time": "زمان",
         "difficulty": "دشواری",
@@ -132,15 +124,14 @@ TRANSLATIONS = {
         "select_music_files": "انتخاب فایل‌های موسیقی",
         "audio_files": "فایل‌های صوتی",
         "all_files": "همه فایل‌ها",
-        # --- صفحه آموزش ---
+        # --- صفحه آموزش (عنوان) ---
         "learn_title": "📚  آموزش",
         "learn_game_tab": "🎮 آموزش بازی",
         "learn_typing_tab": "⌨️ آموزش تایپ",
-        "learn_game_intro": "با این بازی چطور کار کنیم؟",
-        "learn_typing_intro": "چطور سریع‌تر و دقیق‌تر تایپ کنیم؟",
         "prev": "◀  قبلی",
         "next": "بعدی  ▶",
         "random": "🔀 تصادفی",
+        "tip_counter": "آموزش {current} از {total}",
         # --- صفحه تنظیمات ---
         "settings_title": "⚙️  تنظیمات",
         "ui_language": "زبان رابط",
@@ -153,9 +144,7 @@ TRANSLATIONS = {
         "stats_section": "آمار",
         "persian": "فارسی",
         "english": "انگلیسی",
-        # --- نکات تایپ (عنوان) ---
-        "tip_counter": "نکته {current} از {total}",
-        # --- پایان بازی (پیام باکس) ---
+        # --- پایان بازی ---
         "game_over_title": "بازی تمام شد",
         "final_score": "🏆 امتیاز",
         "final_words": "📝 کلمات",
@@ -165,6 +154,113 @@ TRANSLATIONS = {
         "final_max_combo": "💎 بیشترین کامبو",
         "final_xp_gained": "⭐ XP کسب‌شده",
         "final_total_xp": "📊 کل XP",
+        # ====================================================
+        # 🎮 آموزش بازی (۱۰ آیتم)
+        # ====================================================
+        "game_tut_1_title": "🎯 هدف بازی",
+        "game_tut_1_body": (
+            "کلمه‌ای که روی صفحه نمایش داده می‌شود را در کادر ورودی "
+            "تایپ کنید و Enter بزنید. هر چه سریع‌تر و دقیق‌تر، امتیاز بیشتر."
+        ),
+        "game_tut_2_title": "🔥 کامبو (Combo)",
+        "game_tut_2_body": (
+            "اگر پشت سر هم کلمه‌ها را درست تایپ کنید، کامبو افزایش می‌یابد. "
+            "هر ۵ کامبو یک صدای تشویقی پخش می‌شود و امتیاز بیشتری می‌گیرید. "
+            "با یک اشتباه، کامبو صفر می‌شود."
+        ),
+        "game_tut_3_title": "⭐ استریک (Streak)",
+        "game_tut_3_body": (
+            "تعداد کلماتی که پشت سر هم درست تایپ کرده‌اید. "
+            "استریک و کامبو تقریباً یکی هستند، ولی استریک در آمار نهایی ذخیره می‌شود."
+        ),
+        "game_tut_4_title": "⏱️ حالت Timed",
+        "game_tut_4_body": (
+            "یک زمان مشخص (پیش‌فرض ۶۰ ثانیه) دارید. تا پایان زمان، "
+            "بیشترین کلمه را درست تایپ کنید. اشتباه جریمه‌ی امتیازی دارد ولی جان کم نمی‌شود."
+        ),
+        "game_tut_5_title": "♾️ حالت Endless",
+        "game_tut_5_body": (
+            "زمان محدود نیست، ولی ۳ جان دارید. هر اشتباه یک جان کم می‌کند. "
+            "وقتی جان‌ها تمام شوند، بازی تمام می‌شود."
+        ),
+        "game_tut_6_title": "💀 حالت Hardcore",
+        "game_tut_6_body": (
+            "فقط ۱ جان دارید! اولین اشتباه بازی را تمام می‌کند. برای حرفه‌ای‌ها."
+        ),
+        "game_tut_7_title": "🎚️ سطح دشواری",
+        "game_tut_7_body": (
+            "🟢 آسان: کلمات ۳ حرف یا کمتر. "
+            "🟠 متوسط: کلمات ۴ تا ۸ حرف. "
+            "🔴 سخت: کلمات ۹ حرف یا بیشتر. "
+            "🟣 ترکیبی: تصادفی از هر سه سطح."
+        ),
+        "game_tut_8_title": "🔤 حالت حروف",
+        "game_tut_8_body": (
+            "در حالت Lowercase کلمه با حروف کوچک نمایش داده می‌شود "
+            "(فقط برای انگلیسی معنی دارد). در فارسی این گزینه بی‌اثر است."
+        ),
+        "game_tut_9_title": "🎵 موسیقی",
+        "game_tut_9_body": (
+            "می‌توانید فایل‌های MP3/WAV/OGG اضافه کنید و هنگام بازی گوش دهید. "
+            "حالت تکرار: Off / One / All."
+        ),
+        "game_tut_10_title": "🏆 رکوردها",
+        "game_tut_10_body": (
+            "بهترین WPM، بهترین امتیاز، بیشترین کامبو و بهترین استریک شما "
+            "در پنل سمت راست ذخیره می‌شود."
+        ),
+        # ====================================================
+        # ⌨️ آموزش تایپ (۱۰ آیتم)
+        # ====================================================
+        "typing_tut_1_title": "🖐️ وضعیت دست‌ها",
+        "typing_tut_1_body": (
+            "انگشتان اشاره روی F و J (که برجستگی دارند) قرار می‌گیرند. "
+            "سایر انگشتان روی A S D و K L ; پخش می‌شوند. شست‌ها روی Space."
+        ),
+        "typing_tut_2_title": "👀 نگاه نکردن به صفحه‌کلید",
+        "typing_tut_2_body": (
+            "بزرگ‌ترین اشتباه مبتدیان نگاه کردن به دست‌هاست. "
+            "با نگاه نکردن، مغز مسیر انگشتان را حفظ می‌کند و سرعت چند برابر می‌شود."
+        ),
+        "typing_tut_3_title": "🎯 دقت قبل از سرعت",
+        "typing_tut_3_body": (
+            "اگر با سرعت بالا ولی پرغلط تایپ کنید، در عمل کندتر هستید "
+            "چون باید غلط‌ها را پاک کنید. اول دقت را بالا ببرید، سرعت خودش می‌آید."
+        ),
+        "typing_tut_4_title": "🔁 تمرین تکرار",
+        "typing_tut_4_body": (
+            "کلمات سخت را بارها تمرین کنید. مغز از طریق تکرار، "
+            "الگوهای حرکتی را ذخیره می‌کند (Muscle Memory)."
+        ),
+        "typing_tut_5_title": "⌨️ استفاده از هر ۱۰ انگشت",
+        "typing_tut_5_body": (
+            "استفاده از دو انگشت اشاره سرعت را محدود می‌کند. "
+            "هر انگشت مسئول چند کلید مشخص است."
+        ),
+        "typing_tut_6_title": "🧘 آرامش",
+        "typing_tut_6_body": (
+            "شانه‌ها و مچ‌ها را شل نگه دارید. تنش عضلانی سرعت را کم و خستگی را زیاد می‌کند."
+        ),
+        "typing_tut_7_title": "⏱️ استراحت منظم",
+        "typing_tut_7_body": (
+            "هر ۱۵ تا ۲۰ دقیقه یک استراحت کوتاه (۱ تا ۲ دقیقه) بکنید. "
+            "چشم‌ها را ببندید و مچ‌ها را بچرخانید."
+        ),
+        "typing_tut_8_title": "📏 ارگونومی",
+        "typing_tut_8_body": (
+            "صاف بنشینید، آرنج‌ها ۹۰ درجه، مچ‌ها معلق (نه تکیه‌داده روی میز). "
+            "صفحه‌کلید کمی شیب داشته باشد."
+        ),
+        "typing_tut_9_title": "🎵 موسیقی بی‌کلام",
+        "typing_tut_9_body": (
+            "موسیقی با کلام تمرکز را کم می‌کند. موسیقی بی‌کلام (مثل لو‌فای) "
+            "می‌تواند به تمرکز کمک کند."
+        ),
+        "typing_tut_10_title": "🌟 انگیزه",
+        "typing_tut_10_body": (
+            "پیشرفت‌های کوچک را جشن بگیرید. مقایسه با خودتان (نه دیگران) "
+            "بهترین معیار است."
+        ),
     },
     # --------------------------------------------------------
     # 🇬🇧 English
@@ -201,7 +297,7 @@ TRANSLATIONS = {
         "avg_wpm": "⚡ Avg WPM",
         "recent_games": "📋  RECENT GAMES",
         "no_games_yet": "No games yet!",
-        # --- Quick settings on game page ---
+        # --- Quick settings ---
         "mode": "Mode",
         "time": "Time",
         "difficulty": "Difficulty",
@@ -265,15 +361,14 @@ TRANSLATIONS = {
         "select_music_files": "Select music files",
         "audio_files": "Audio files",
         "all_files": "All files",
-        # --- Learn page ---
+        # --- Learn page (title) ---
         "learn_title": "📚  LEARN",
         "learn_game_tab": "🎮 How to Play",
         "learn_typing_tab": "⌨️ Typing Lessons",
-        "learn_game_intro": "How does this game work?",
-        "learn_typing_intro": "How to type faster and more accurately?",
         "prev": "◀  Prev",
         "next": "Next  ▶",
         "random": "🔀  Random",
+        "tip_counter": "Lesson {current} / {total}",
         # --- Settings page ---
         "settings_title": "⚙️  SETTINGS",
         "ui_language": "UI Language",
@@ -286,9 +381,7 @@ TRANSLATIONS = {
         "stats_section": "Statistics",
         "persian": "Persian",
         "english": "English",
-        # --- Typing tips (title) ---
-        "tip_counter": "Tip {current} / {total}",
-        # --- Game over (message box) ---
+        # --- Game over ---
         "game_over_title": "Game Over",
         "final_score": "🏆 Score",
         "final_words": "📝 Words",
@@ -298,15 +391,119 @@ TRANSLATIONS = {
         "final_max_combo": "💎 Max Combo",
         "final_xp_gained": "⭐ XP Gained",
         "final_total_xp": "📊 Total XP",
+        # ====================================================
+        # 🎮 How to Play (10 items)
+        # ====================================================
+        "game_tut_1_title": "🎯 Goal of the Game",
+        "game_tut_1_body": (
+            "Type the word shown on screen into the input box and press Enter. "
+            "The faster and more accurate you are, the more points you earn."
+        ),
+        "game_tut_2_title": "🔥 Combo",
+        "game_tut_2_body": (
+            "If you type consecutive words correctly, your combo increases. "
+            "Every 5 combos plays a reward sound and gives bonus points. "
+            "One mistake resets the combo to zero."
+        ),
+        "game_tut_3_title": "⭐ Streak",
+        "game_tut_3_body": (
+            "The number of words you've typed correctly in a row. "
+            "Streak and combo are almost the same, but streak is saved in final stats."
+        ),
+        "game_tut_4_title": "⏱️ Timed Mode",
+        "game_tut_4_body": (
+            "You have a fixed time (default 60s). Type as many correct words as possible "
+            "before time runs out. Mistakes cost points but not lives."
+        ),
+        "game_tut_5_title": "♾️ Endless Mode",
+        "game_tut_5_body": (
+            "No time limit, but you have 3 lives. Each mistake costs one life. "
+            "When lives run out, the game ends."
+        ),
+        "game_tut_6_title": "💀 Hardcore Mode",
+        "game_tut_6_body": (
+            "Only 1 life! The first mistake ends the game. For pros only."
+        ),
+        "game_tut_7_title": "🎚️ Difficulty Levels",
+        "game_tut_7_body": (
+            "🟢 Easy: words with 3 letters or fewer. "
+            "🟠 Medium: words with 4–8 letters. "
+            "🔴 Hard: words with 9+ letters. "
+            "🟣 Mix: random from all three levels."
+        ),
+        "game_tut_8_title": "🔤 Case Mode",
+        "game_tut_8_body": (
+            "In Lowercase mode, words are shown in lowercase "
+            "(only meaningful for English). This option has no effect in Persian."
+        ),
+        "game_tut_9_title": "🎵 Music",
+        "game_tut_9_body": (
+            "You can add MP3/WAV/OGG files and listen while playing. "
+            "Loop modes: Off / One / All."
+        ),
+        "game_tut_10_title": "🏆 Records",
+        "game_tut_10_body": (
+            "Your best WPM, best score, max combo, and best streak "
+            "are saved in the right panel."
+        ),
+        # ====================================================
+        # ⌨️ Typing Lessons (10 items)
+        # ====================================================
+        "typing_tut_1_title": "🖐️ Hand Position",
+        "typing_tut_1_body": (
+            "Index fingers rest on F and J (which have bumps). "
+            "Other fingers rest on A S D and K L ;. Thumbs rest on Space."
+        ),
+        "typing_tut_2_title": "👀 Don't Look at the Keyboard",
+        "typing_tut_2_body": (
+            "The biggest beginner mistake is looking at your hands. "
+            "By not looking, your brain memorizes finger paths and speed multiplies."
+        ),
+        "typing_tut_3_title": "🎯 Accuracy Before Speed",
+        "typing_tut_3_body": (
+            "If you type fast but with many errors, you're actually slower "
+            "because you have to delete mistakes. Raise accuracy first; speed follows."
+        ),
+        "typing_tut_4_title": "🔁 Repetition Practice",
+        "typing_tut_4_body": (
+            "Practice difficult words repeatedly. Through repetition, "
+            "the brain stores movement patterns (Muscle Memory)."
+        ),
+        "typing_tut_5_title": "⌨️ Use All 10 Fingers",
+        "typing_tut_5_body": (
+            "Using only two index fingers limits your speed. "
+            "Each finger is responsible for specific keys."
+        ),
+        "typing_tut_6_title": "🧘 Relaxation",
+        "typing_tut_6_body": (
+            "Keep shoulders and wrists relaxed. Muscle tension reduces speed and increases fatigue."
+        ),
+        "typing_tut_7_title": "⏱️ Regular Breaks",
+        "typing_tut_7_body": (
+            "Take a short break (1–2 minutes) every 15–20 minutes. "
+            "Close your eyes and rotate your wrists."
+        ),
+        "typing_tut_8_title": "📏 Ergonomics",
+        "typing_tut_8_body": (
+            "Sit up straight, elbows at 90 degrees, wrists floating (not resting on desk). "
+            "Keyboard should have a slight slope."
+        ),
+        "typing_tut_9_title": "🎵 Instrumental Music",
+        "typing_tut_9_body": (
+            "Music with lyrics reduces focus. Instrumental music (like lo-fi) "
+            "can help concentration."
+        ),
+        "typing_tut_10_title": "🌟 Motivation",
+        "typing_tut_10_body": (
+            "Celebrate small improvements. Comparing yourself to yourself (not others) "
+            "is the best measure."
+        ),
     },
 }
 
 # ============================================================
 # ۲) زبان فعلی UI
 # ============================================================
-# این متغیر سراسری، زبان فعلی رابط کاربری را نگه می‌دارد.
-# با تابع set_language() تغییر می‌کند.
-# همه‌ی ماژول‌های UI باید از طریق تابع t() این مقدار را بخوانند.
 
 _current_language = DEFAULT_UI_LANGUAGE
 
@@ -320,40 +517,25 @@ def t(key: str, language: str = None, **kwargs) -> str:
     برگرداندن ترجمه‌ی یک کلید در زبان مشخص.
 
     پارامترها:
-        key       : کلید ترجمه (مثلاً "new_game")
-        language  : زبان موردنظر ("persian" یا "english").
-                    اگر None باشد، از زبان فعلی UI استفاده می‌شود.
-        **kwargs  : مقادیر جایگزین برای placeholderها.
-                    مثلاً t("wrong_answer", word="کتاب")
-                    → "❌ اشتباه!  درست: کتاب"
-
-    خروجی:
-        رشته‌ی ترجمه‌شده. اگر کلید پیدا نشود، خود key برگردانده می‌شود
-        تا در حین توسعه سریع متوجه اشتباه شوی.
+        key       : کلید ترجمه
+        language  : زبان موردنظر. اگر None باشد، از زبان فعلی UI استفاده می‌شود.
+        **kwargs  : مقادیر جایگزین برای placeholderها
     """
-    # اگر زبان صریح داده نشده، از زبان فعلی استفاده کن
     lang = language if language is not None else _current_language
 
-    # اگر زبان نامعتبر بود، به فارسی برگرد (پیش‌فرض)
     if lang not in TRANSLATIONS:
         lang = "persian"
 
-    # جستجوی کلید در دیکشنری زبان
     text = TRANSLATIONS[lang].get(key)
 
-    # اگر کلید نبود، خود کلید را برگردان (برای دیباگ)
     if text is None:
-        # در حالت توسعه، هشدار بده
-        # (در حالت production می‌توان این print را حذف کرد)
         print(f"⚠️ i18n: missing key '{key}' for language '{lang}'")
         return key
 
-    # جایگزینی placeholderها با مقادیر
     if kwargs:
         try:
             text = text.format(**kwargs)
         except (KeyError, IndexError):
-            # اگر placeholder اشتباه بود، متن خام برگردان
             pass
 
     return text
@@ -365,17 +547,7 @@ def t(key: str, language: str = None, **kwargs) -> str:
 
 
 def set_language(language: str) -> None:
-    """
-    تغییر زبان فعلی UI.
-
-    پارامترها:
-        language : "persian" یا "english"
-
-    نکته:
-        این تابع فقط متغیر سراسری را عوض می‌کند.
-        برای اعمال تغییر به ویجت‌ها، باید توابع retranslate()
-        در هر صفحه UI صدا زده شوند (که در app.py مدیریت می‌شود).
-    """
+    """تغییر زبان فعلی UI."""
     global _current_language
     if language in TRANSLATIONS:
         _current_language = language
@@ -389,16 +561,7 @@ def get_language() -> str:
 
 
 def is_rtl() -> bool:
-    """
-    آیا زبان فعلی راست‌به‌چپ است؟
-
-    خروجی:
-        True اگر زبان فعلی فارسی باشد، وگرنه False.
-
-    کاربرد:
-        برای تنظیم جهت ویجت‌ها (anchor، justify، pack side).
-        در ui_home.py و ui_settings.py استفاده می‌شود.
-    """
+    """آیا زبان فعلی راست‌به‌چپ است؟"""
     return _current_language == "persian"
 
 
@@ -408,7 +571,7 @@ def available_languages() -> list:
 
 
 # ============================================================
-# ۵) تست سریع (فقط هنگام اجرای مستقیم)
+# ۵) تست سریع
 # ============================================================
 if __name__ == "__main__":
     print("🌐 زبان‌های موجود:", available_languages())
@@ -417,18 +580,22 @@ if __name__ == "__main__":
     # تست فارسی
     set_language("persian")
     print("🇮🇷 فارسی:")
-    print("  app_title     =", t("app_title"))
-    print("  new_game      =", t("new_game"))
-    print("  wrong_answer  =", t("wrong_answer", word="کتاب"))
-    print("  combo_message =", t("combo_message", combo=5, points=12, xp=3))
-    print("  is_rtl        =", is_rtl())
+    print("  app_title          =", t("app_title"))
+    print("  new_game           =", t("new_game"))
+    print("  wrong_answer       =", t("wrong_answer", word="کتاب"))
+    print("  game_tut_1_title   =", t("game_tut_1_title"))
+    print("  game_tut_1_body    =", t("game_tut_1_body")[:50] + "...")
+    print("  typing_tut_1_title =", t("typing_tut_1_title"))
+    print("  is_rtl             =", is_rtl())
     print()
 
     # تست انگلیسی
     set_language("english")
     print("🇬🇧 English:")
-    print("  app_title     =", t("app_title"))
-    print("  new_game      =", t("new_game"))
-    print("  wrong_answer  =", t("wrong_answer", word="book"))
-    print("  combo_message =", t("combo_message", combo=5, points=12, xp=3))
-    print("  is_rtl        =", is_rtl())
+    print("  app_title          =", t("app_title"))
+    print("  new_game           =", t("new_game"))
+    print("  wrong_answer       =", t("wrong_answer", word="book"))
+    print("  game_tut_1_title   =", t("game_tut_1_title"))
+    print("  game_tut_1_body    =", t("game_tut_1_body")[:50] + "...")
+    print("  typing_tut_1_title =", t("typing_tut_1_title"))
+    print("  is_rtl             =", is_rtl())

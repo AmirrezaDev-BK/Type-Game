@@ -5,25 +5,24 @@
 این فایل کلاس LearnPage را تعریف می‌کند که صفحه آموزش است و
 دو تب دارد:
 
-    ۱) 🎮 آموزش بازی (GAME_TUTORIAL از config)
-    — توضیح می‌دهد بازی چطور کار می‌کند: هدف، کامبو، استریک،
-        حالت‌ها، دشواری، موسیقی، رکوردها
+    ۱) 🎮 آموزش بازی (GAME_TUTORIAL_KEYS از config)
+    ۲) ⌨️ آموزش تایپ (TYPING_TUTORIAL_KEYS از config)
 
-    ۲) ⌨️ آموزش تایپ (TYPING_TUTORIAL از config)
-    — نکات و تمرین‌های تایپ: وضعیت دست، نگاه نکردن، دقت،
-        تکرار، ارگونومی و ...
+هر تب یک «کارت» دارد که یک آیتم (عنوان + توضیح) را نشان می‌دهد.
+عنوان و توضیح با t() از i18n.py ترجمه می‌شوند.
 
-هر تب یک «کارت» دارد که یک آیتم (عنوان + توضیح) را نشان می‌دهد
-و کاربر با دکمه‌های قبلی/بعدی/تصادفی بین آیتم‌ها حرکت می‌کند.
-
-این صفحه فقط نمایش است. هیچ منطق بازی‌ای ندارد.
+نکته مهم:
+    در config.py فقط کلیدها هستند (مثل "game_tut_1_title").
+    متن کامل در i18n.py است.
+    این فایل با t() کلیدها را به متن ترجمه‌شده تبدیل می‌کند.
 """
 
 import tkinter as tk
 from tkinter import ttk
+import random
 
-from config import GAME_TUTORIAL, TYPING_TUTORIAL
-from i18n import is_rtl, t
+from config import GAME_TUTORIAL_KEYS, TYPING_TUTORIAL_KEYS
+from i18n import t, is_rtl
 from theme_manager import ThemeManager
 
 
@@ -33,7 +32,7 @@ class LearnPage(tk.Frame):
 
     پارامترهای سازنده:
         parent : ویجت والد (app.content)
-        app    : نمونه App (برای دسترسی به theme و تغییر صفحه)
+        app    : نمونه App
     """
 
     def __init__(self, parent, app):
@@ -145,15 +144,9 @@ class LearnPage(tk.Frame):
         self.hint_label.pack(pady=(8, 0))
 
         # ===== اتصال کلیدهای میانبر =====
-        self.bind_all(
-            "<Left>", lambda e: self._on_prev() if self.winfo_ismapped() else None
-        )
-        self.bind_all(
-            "<Right>", lambda e: self._on_next() if self.winfo_ismapped() else None
-        )
-        self.bind_all(
-            "<space>", lambda e: self._on_next() if self.winfo_ismapped() else None
-        )
+        self.bind_all("<Left>", self._on_key_prev)
+        self.bind_all("<Right>", self._on_key_next)
+        self.bind_all("<space>", self._on_key_next)
 
     def _make_tab_btn(self, parent, text_key, command):
         """ساخت دکمه تب."""
@@ -189,7 +182,23 @@ class LearnPage(tk.Frame):
         return btn
 
     # ========================================================
-    # ۲) ترجمه مجدد
+    # ۲) کلیدهای میانبر (فقط وقتی صفحه فعال است)
+    # ========================================================
+
+    def _is_active_page(self) -> bool:
+        """آیا این صفحه الان نمایش داده شده است؟"""
+        return self.app.current_page == "learn"
+
+    def _on_key_prev(self, event=None):
+        if self._is_active_page():
+            self._on_prev()
+
+    def _on_key_next(self, event=None):
+        if self._is_active_page():
+            self._on_next()
+
+    # ========================================================
+    # ۳) ترجمه مجدد
     # ========================================================
 
     def retranslate(self):
@@ -211,15 +220,13 @@ class LearnPage(tk.Frame):
 
     def _apply_direction(self):
         """تنظیم جهت ویجت‌ها برای RTL/LTR."""
-        anchor = "e" if is_rtl() else "w"
-
-        self.title_label.config(anchor="center")  # همیشه وسط
+        self.title_label.config(anchor="center")
         self.counter_label.config(anchor="center")
         self.item_title.config(anchor="center", justify="center")
         self.item_body.config(anchor="center", justify="center")
 
     # ========================================================
-    # ۳) اعمال تم
+    # ۴) اعمال تم
     # ========================================================
 
     def apply_theme(self):
@@ -277,7 +284,7 @@ class LearnPage(tk.Frame):
         btn.configure(bg=bg, fg=fg, activebackground=bg, activeforeground=fg)
 
     # ========================================================
-    # ۴) تغییر تب
+    # ۵) تغییر تب
     # ========================================================
 
     def _switch_tab(self, tab_index: int):
@@ -287,20 +294,23 @@ class LearnPage(tk.Frame):
 
         self.active_tab = tab_index
 
-        # به‌روزرسانی رنگ دکمه‌های تب
         self._style_tab_button(self.game_tab_btn, tab_index == 0)
         self._style_tab_button(self.typing_tab_btn, tab_index == 1)
 
-        # نمایش آیتم فعلی تب جدید
         self._show_current_item()
 
     # ========================================================
-    # ۵) نمایش آیتم فعلی
+    # ۶) نمایش آیتم فعلی
     # ========================================================
 
-    def _get_current_list(self) -> list:
-        """برگرداندن لیست آیتم‌های تب فعال."""
-        return GAME_TUTORIAL if self.active_tab == 0 else TYPING_TUTORIAL
+    def _get_current_keys(self) -> list:
+        """
+        برگرداندن لیست کلیدهای تب فعال.
+
+        خروجی:
+            لیستی از تاپل‌های (کلید عنوان, کلید متن)
+        """
+        return GAME_TUTORIAL_KEYS if self.active_tab == 0 else TYPING_TUTORIAL_KEYS
 
     def _get_current_index(self) -> int:
         """برگرداندن اندیس فعلی تب فعال."""
@@ -315,60 +325,60 @@ class LearnPage(tk.Frame):
 
     def _show_current_item(self):
         """نمایش آیتم فعلی در کارت."""
-        items = self._get_current_list()
-        if not items:
+        keys = self._get_current_keys()
+        if not keys:
             return
 
         index = self._get_current_index()
-        if not (0 <= index < len(items)):
+        if not (0 <= index < len(keys)):
             index = 0
             self._set_current_index(0)
 
-        title, body = items[index]
+        title_key, body_key = keys[index]
 
-        # عنوان و متن
-        self.item_title.config(text=title)
-        self.item_body.config(text=body)
+        # ترجمه با t()
+        title_text = t(title_key)
+        body_text = t(body_key)
 
-        # شمارنده
+        self.item_title.config(text=title_text)
+        self.item_body.config(text=body_text)
+
         self.counter_label.config(
-            text=t("tip_counter", current=index + 1, total=len(items))
+            text=t("tip_counter", current=index + 1, total=len(keys))
         )
 
     # ========================================================
-    # ۶) ناوبری
+    # ۷) ناوبری
     # ========================================================
 
     def _on_prev(self):
         """آیتم قبلی."""
-        items = self._get_current_list()
-        if not items:
+        keys = self._get_current_keys()
+        if not keys:
             return
 
         index = self._get_current_index()
-        new_index = (index - 1) % len(items)
+        new_index = (index - 1) % len(keys)
         self._set_current_index(new_index)
         self._show_current_item()
 
     def _on_next(self):
         """آیتم بعدی."""
-        items = self._get_current_list()
-        if not items:
+        keys = self._get_current_keys()
+        if not keys:
             return
 
         index = self._get_current_index()
-        new_index = (index + 1) % len(items)
+        new_index = (index + 1) % len(keys)
         self._set_current_index(new_index)
         self._show_current_item()
 
     def _on_random(self):
         """آیتم تصادفی."""
-        import random
-
-        items = self._get_current_list()
-        if not items:
+        keys = self._get_current_keys()
+        if not keys:
             return
 
-        new_index = random.randint(0, len(items) - 1)
+        new_index = random.randint(0, len(keys) - 1)
         self._set_current_index(new_index)
         self._show_current_item()
