@@ -7,24 +7,20 @@
 
     - 🌐 زبان (رابط + دیکشنری)
     - 🎨 تم رنگی
+    - 📏 اندازه فونت
     - 🔊 صدا
     - 🎵 موسیقی (افزودن/پاک کردن/حجم/لیست)
     - ⏱️ زمان
     - 🎯 دشواری
     - 🔤 حالت حروف
-    - 📏 اندازه فونت
     - 🎮 حالت بازی
     - 🗑️ ریست آمار
 
 تنظیمات به‌صورت Combobox / Checkbutton / Scale / Button هستند.
-هر تغییر بلافاصله در GameLogic اعمال می‌شود.
-
-این صفحه با app.py ارتباط دارد:
-    - تغییر زبان UI → app.set_ui_language()
-    - تغییر تم → app.set_theme()
-    - تغییر زبان دیکشنری → logic.set_word_language()
+هر تغییر بلافاصله در GameLogic و HomePage اعمال می‌شود.
 """
 
+import os
 import tkinter as tk
 from tkinter import ttk, messagebox, filedialog
 
@@ -94,7 +90,6 @@ class SettingsPage(tk.Frame):
         self.title_label.pack(pady=(0, 14))
 
         # ===== Canvas اسکرول‌دار =====
-        # چون تنظیمات زیاد است، کل محتوا اسکرول‌پذیر است.
         canvas_frame = tk.Frame(self.main)
         canvas_frame.pack(fill="both", expand=True)
 
@@ -139,7 +134,6 @@ class SettingsPage(tk.Frame):
         """بخش زبان (رابط + دیکشنری)."""
         card = self._make_section_card("ui_language")
 
-        # ---- زبان رابط ----
         row1 = self._make_row(card)
         self.ui_lang_label = self._make_row_label(row1, "ui_language")
         self.ui_lang_combo = self._make_combo(
@@ -149,7 +143,6 @@ class SettingsPage(tk.Frame):
             self._on_ui_language_change,
         )
 
-        # ---- زبان دیکشنری ----
         row2 = self._make_row(card)
         self.word_lang_label = self._make_row_label(row2, "word_language")
         self.word_lang_combo = self._make_combo(
@@ -169,7 +162,6 @@ class SettingsPage(tk.Frame):
         """بخش ظاهر (تم + فونت)."""
         card = self._make_section_card("appearance_section")
 
-        # ---- تم ----
         row1 = self._make_row(card)
         self.theme_label = self._make_row_label(row1, "theme")
         self.theme_combo = self._make_combo(
@@ -179,7 +171,6 @@ class SettingsPage(tk.Frame):
             self._on_theme_change,
         )
 
-        # ---- فونت ----
         row2 = self._make_row(card)
         self.font_label = self._make_row_label(row2, "font")
         self.font_combo = self._make_combo(
@@ -212,7 +203,6 @@ class SettingsPage(tk.Frame):
         )
         self.sound_check.pack(side="left", padx=6)
 
-        # اگر سیستم صدا ندارد، چک‌باکس خاکستری شود
         if not HAS_SOUND:
             self.sound_check.config(state="disabled")
 
@@ -285,7 +275,6 @@ class SettingsPage(tk.Frame):
         )
         self.clear_btn.pack(side="left", padx=2)
 
-        # اگر pygame نیست، همه غیرفعال
         if not HAS_MUSIC:
             for w in (
                 self.prev_btn,
@@ -308,7 +297,6 @@ class SettingsPage(tk.Frame):
         """بخش تنظیمات بازی (حالت، زمان، دشواری، حروف)."""
         card = self._make_section_card("game_section")
 
-        # ---- حالت ----
         row1 = self._make_row(card)
         self.mode_label = self._make_row_label(row1, "mode")
         self.mode_combo = self._make_combo(
@@ -318,7 +306,6 @@ class SettingsPage(tk.Frame):
             self._on_mode_change,
         )
 
-        # ---- زمان ----
         row2 = self._make_row(card)
         self.time_label = self._make_row_label(row2, "time")
         self.time_combo = self._make_combo(
@@ -328,7 +315,6 @@ class SettingsPage(tk.Frame):
             self._on_time_change,
         )
 
-        # ---- دشواری ----
         row3 = self._make_row(card)
         self.diff_label = self._make_row_label(row3, "difficulty")
         self.diff_combo = self._make_combo(
@@ -338,7 +324,6 @@ class SettingsPage(tk.Frame):
             self._on_difficulty_change,
         )
 
-        # ---- حالت حروف ----
         row4 = self._make_row(card)
         self.case_label = self._make_row_label(row4, "case")
         self.case_combo = self._make_combo(
@@ -371,17 +356,10 @@ class SettingsPage(tk.Frame):
     # ========================================================
 
     def _make_section_card(self, title_key: str) -> tk.Frame:
-        """
-        ساخت یک کارت بخش (با عنوان).
-
-        خروجی:
-            Frame داخلی که باید ویجت‌ها را در آن pack کنی.
-        """
-        # ---- کارت بیرونی ----
+        """ساخت یک کارت بخش (با عنوان)."""
         card = tk.Frame(self.inner, relief="flat", highlightthickness=1)
         card.pack(fill="x", padx=10, pady=(0, 12))
 
-        # ---- عنوان بخش ----
         title = tk.Label(card, text="", font=("Segoe UI", 11, "bold"), anchor="w")
         title.pack(fill="x", padx=14, pady=(12, 6))
         title._text_key = title_key
@@ -475,42 +453,27 @@ class SettingsPage(tk.Frame):
 
     def _load_current_settings(self):
         """پر کردن ویجت‌ها با مقادیر فعلی از logic و app."""
-        # ---- زبان رابط ----
         self.ui_lang_var.set(get_language())
-
-        # ---- زبان دیکشنری ----
         self.word_lang_var.set(self.logic.word_manager.language)
-
-        # ---- تم ----
         self.theme_var.set(self.theme.current_name())
-
-        # ---- صدا ----
         self.sound_var.set(self.logic.sound_enabled)
 
-        # ---- حالت ----
         self.mode_var.set(self._mode_to_display(self.logic.mode))
-
-        # ---- زمان ----
         self.time_var.set(f"{self.logic.game_duration}s")
-
-        # ---- دشواری ----
         self.diff_var.set(self.logic.difficulty.capitalize())
-
-        # ---- حروف ----
         self.case_var.set(self.logic.case_mode.capitalize())
-
-        # ---- فونت ----
         self.font_var.set(self.app.font_size_var.get())
 
-        # ---- موسیقی ----
         self.volume_var.set(self.music.volume * 100)
         self._refresh_music_ui()
 
     def _mode_to_display(self, mode: str) -> str:
         """تبدیل mode داخلی به متن نمایشی."""
-        return {"timed": "Timed", "endless": "Endless", "hardcore": "Hardcore"}.get(
-            mode, "Timed"
-        )
+        return {
+            "timed": "Timed",
+            "endless": "Endless",
+            "hardcore": "Hardcore",
+        }.get(mode, "Timed")
 
     # ========================================================
     # ۴) ترجمه مجدد
@@ -553,7 +516,7 @@ class SettingsPage(tk.Frame):
             btn.config(text=t(btn._text_key))
 
         # ---- چک‌باکس صدا ----
-        self.sound_check.config(text=t("sound"))
+        self.sound_check.config(text=t("sound") if self.sound_var.get() else t("mute"))
 
         # ---- برچسب حجم ----
         self.volume_label.config(text=t("volume"))
@@ -589,13 +552,11 @@ class SettingsPage(tk.Frame):
         """اعمال رنگ‌های تم فعلی."""
         t_ = self.theme.get_theme_dict()
 
-        # ---- فریم‌ها ----
         self.configure(bg=t_["bg"])
         self.main.configure(bg=t_["bg"])
         self.canvas.configure(bg=t_["bg"])
         self.inner.configure(bg=t_["bg"])
 
-        # ---- عنوان ----
         self.title_label.configure(bg=t_["bg"], fg=t_["title"])
 
         # ---- کارت‌ها ----
@@ -724,7 +685,6 @@ class SettingsPage(tk.Frame):
 
     def _on_music_loop(self):
         mode = self.music.cycle_loop()
-        # به‌روزرسانی متن دکمه
         loop_keys = {
             "Off": "loop_off",
             "One": "loop_one",
@@ -803,7 +763,7 @@ class SettingsPage(tk.Frame):
         listbox.configure(yscrollcommand=scroll.set)
 
         for i, path in enumerate(self.music.playlist):
-            name = __import__("os").path.basename(path)
+            name = os.path.basename(path)  # ← حالا os import شده
             prefix = "▶ " if i == self.music.current_index else "   "
             listbox.insert(tk.END, f"{prefix}{i + 1}. {name}")
 
